@@ -1,62 +1,62 @@
-import React from 'react';
-import { Clock } from 'lucide-react';
+import { capillary } from 'asciify-engine/kit';
+import PageHeader from '../components/PageHeader';
+import SectionHead from '../components/SectionHead';
+import { EVENT } from '../data/event';
+import { SCHEDULE } from '../data/schedule';
 
-const Schedule = () => {
-  const scheduleItems = [
-    { time: '08:00 AM', title: 'Check-in & Breakfast', type: 'general' },
-    { time: '09:00 AM', title: 'Opening Remarks & Keynote', type: 'presentation' },
-    { time: '10:00 AM', title: 'Expo & Booths Open', type: 'general' },
-    { time: '10:30 AM', title: 'Technical Challenge 1', type: 'challenge' },
-    { time: '11:30 AM', title: 'Professor Talk', type: 'presentation' },
-    { time: '12:30 PM', title: 'Networking Lunch', type: 'general' },
-    { time: '01:30 PM', title: 'Company Presentations (Tech deep-dives)', type: 'presentation' },
-    { time: '02:30 PM', title: 'Challenge 2', type: 'challenge' },
-    { time: '03:30 PM', title: 'Workshop', type: 'workshop' },
-    { time: '05:00 PM', title: 'Closing Ceremony & Awards', type: 'general' },
-  ];
-
-  const getTypeColor = (type) => {
-    switch(type) {
-      case 'presentation': return 'var(--color-cyan)';
-      case 'challenge': return 'var(--color-purdue-gold)';
-      case 'workshop': return '#9d4edd';
-      default: return '#aaa';
-    }
-  };
-
-  return (
-    <div className="container section animate-fade-in">
-      <div className="text-center mb-8">
-        <h1 style={{ fontSize: '3rem' }}>Tentative Event <span className="gold-text">Schedule</span></h1>
-        <p style={{ color: '#ccc', maxWidth: '600px', margin: '0 auto' }}>
-          Plan your day at RISE 3. Explore a mix of keynotes, interactive challenges, and industry networking.
+const Schedule = () => (
+  <>
+    <title>{`Schedule · RISE ${EVENT.year}`}</title>
+    <div className="opening">
+      <PageHeader title="Schedule" preset={capillary} interactive>
+        <p>
+          Join us {EVENT.date} from {EVENT.startTime} to {EVENT.endTime} at {EVENT.venue}, {EVENT.floor}.
         </p>
-      </div>
+      </PageHeader>
 
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-        {scheduleItems.map((item, index) => (
-          <div key={index} className="glass-panel" style={{ display: 'flex', gap: '1.5rem', marginBottom: '1rem', padding: '1.5rem', alignItems: 'center' }}>
-            <div style={{ minWidth: '120px', fontWeight: 600, color: getTypeColor(item.type), display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Clock size={16} /> {item.time}
+      <section className="section">
+        <div className="container split">
+          {SCHEDULE.length > 0 ? (
+            <div>
+              <SectionHead title="Sessions" />
+              <ol className="timetable">
+                {SCHEDULE.map((item) => (
+                  <li key={`${item.time}-${item.title}`}>
+                    <time className="timetable__time">{item.time}</time>
+                    <div className="timetable__content">
+                      <span className="timetable__title">{item.title}</span>
+                      {item.details && <p className="timetable__details">{item.details}</p>}
+                      {item.place && <span className="timetable__place">{item.place}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div style={{ flexGrow: 1 }}>
-              <h3 style={{ margin: 0, fontSize: '1.2rem' }}>{item.title}</h3>
+          ) : (
+            <div>
+              <SectionHead title="Schedule" tag="Details pending">
+                <p>Session details will be posted here once confirmed.</p>
+              </SectionHead>
             </div>
-            <div className="md-hide" style={{
-              padding: '0.25rem 0.75rem',
-              borderRadius: '20px',
-              fontSize: '0.75rem',
-              textTransform: 'uppercase',
-              border: `1px solid ${getTypeColor(item.type)}`,
-              color: getTypeColor(item.type)
-            }}>
-              {item.type}
-            </div>
-          </div>
-        ))}
-      </div>
+          )}
+
+          <aside className="aside">
+            <p className="meta">Where</p>
+            <p>
+              {EVENT.venue}, {EVENT.floor}<br />
+              {EVENT.university}<br />
+              {EVENT.address}
+            </p>
+            <p className="meta">When</p>
+            <p><time dateTime={EVENT.isoDate}>{EVENT.date}</time><br />{EVENT.startTime}–{EVENT.endTime}</p>
+            <a className="arrow-link" href={EVENT.mapUrl} target="_blank" rel="noreferrer">
+              Open in Google Maps
+            </a>
+          </aside>
+        </div>
+      </section>
     </div>
-  );
-};
+  </>
+);
 
 export default Schedule;
